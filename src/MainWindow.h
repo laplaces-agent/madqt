@@ -78,6 +78,9 @@ private:
     QString chooseMarkdownFile();
     void openDocument();
     void openDocumentInNewWindow();
+    void openLinkedMarkdown(const QUrl &url);
+    void scrollToAnchorAfterLoad(const QString &anchor);
+    void showOpenError(const QString &filePath);
     void newWindow();
     MainWindow *createSiblingWindow();
     void setCurrentFile(const QString &filePath);

@@ -16,8 +16,9 @@ rendered properly with syntax highlighting, diagrams, and math.
    instead of reflowing it; the field tints red on no match
  * table of contents overlay: click or press enter to jump to a section;
    headings get stable anchor ids automatically
- * links always open externally (anchors within the document still scroll
-   in place); right-click menu with copy, copy link address, and select all
+ * links to other markdown files open in a new madqt window, at the linked
+   section if there is one; other links open externally (anchors within the
+   document still scroll in place); right-click menu with copy, copy link address, and select all
  * syntax highlighting for fenced code blocks (via `syntect`), with colors
    drawn from the active theme; unknown/unlabeled blocks render as plain code
  * mermaid diagrams render to themed SVG via a bundled mermaid.js, loaded
