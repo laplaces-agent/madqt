@@ -21,11 +21,15 @@ public:
         int level {};
         QString text;
         QString id;
+
+        bool operator==(const Heading &) const = default;
     };
 
     explicit TocPanel(QWidget *parent = nullptr);
 
     void setHeadings(const QList<Heading> &headings);
+    // Forgets the headings, filter, selection and collapsed sections.
+    void reset();
 
 signals:
     void headingActivated(const QString &id);
@@ -43,4 +47,5 @@ private:
 
     QLineEdit *searchField {};
     QTreeWidget *tree {};
+    QList<Heading> currentHeadings;
 };

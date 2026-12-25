@@ -119,6 +119,8 @@ bool MainWindow::loadMarkdownFile(const QString &filePath, LoadMode mode)
 
     currentBaseUrl = QUrl::fromLocalFile(fileInfo.absolutePath() + '/');
     currentMarkdown = markdown;
+    // The previous document's headings and filter don't apply to this one.
+    tocPanel->reset();
     renderCurrentDocument();
 
     const QString absolutePath = fileInfo.absoluteFilePath();
@@ -470,6 +472,13 @@ void MainWindow::createTocOverlay()
     tocPanel = new TocPanel(this);
     connect(tocPanel, &TocPanel::headingActivated, this, &MainWindow::navigateToHeading);
     connect(tocPanel, &TocPanel::closeRequested, this, [this]() { tocAction->setChecked(false); });
+    // Every render (opening a file, auto-reload, theme change) is a page load, so
+    // refreshing here keeps an open panel in step with the document.
+    connect(viewer, &QWebEngineView::loadFinished, this, [this]() {
+        if (tocAction->isChecked()) {
+            populateToc();
+        }
+    });
     tocPanel->hide();
 }
 
@@ -480,6 +489,7 @@ void MainWindow::setTocVisible(bool visible)
         if (findAction->isChecked()) {
             findAction->setChecked(false);
         }
+        tocPanel->reset();
         populateToc();
         positionTocOverlay();
         tocPanel->show();
