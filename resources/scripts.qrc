@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/scripts">
+        <file alias="links.js">scripts/links.js</file>
         <file alias="mermaid.min.js">scripts/mermaid.min.js</file>
         <file alias="katex/katex.min.js">scripts/katex/katex.min.js</file>
         <file alias="katex/katex.min.css">scripts/katex/katex.min.css</file>

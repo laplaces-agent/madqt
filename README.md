@@ -17,8 +17,10 @@ rendered properly with syntax highlighting, diagrams, and math.
  * table of contents overlay: click or press enter to jump to a section;
    headings get stable anchor ids automatically
  * links to other markdown files open in a new madqt window, at the linked
-   section if there is one; other links open externally (anchors within the
-   document still scroll in place); right-click menu with copy, copy link address, and select all
+   section if there is one; `[[wiki links]]` find the matching `.md` file;
+   section links scroll in place and use the same names as GitHub; other links,
+   including plain `https://` addresses, open externally; hover to see where a
+   link goes; right-click menu with copy, copy link address, and select all
  * syntax highlighting for fenced code blocks (via `syntect`), with colors
    drawn from the active theme; unknown/unlabeled blocks render as plain code
  * mermaid diagrams render to themed SVG via a bundled mermaid.js, loaded

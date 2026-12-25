@@ -1,3 +1,5 @@
+mod links;
+
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -25,7 +27,7 @@ fn syntax_set() -> &'static SyntaxSet {
 }
 
 fn render_markdown_to_html(markdown: &str) -> String {
-    let parser = Parser::new_ext(markdown, Options::all());
+    let parser = Parser::new_ext(markdown, Options::all()).into_offset_iter();
 
     // Pull fenced code blocks out of the event stream and replace them with our
     // own highlighted HTML; everything else passes through to pulldown's
@@ -44,7 +46,7 @@ fn render_markdown_to_html(markdown: &str) -> String {
     let mut heading_text = String::new();
     let mut slug_counts: HashMap<String, u32> = HashMap::new();
 
-    for event in parser {
+    for event in links::resolve_links(markdown, parser) {
         match event {
             Event::Start(Tag::Heading { .. }) => {
                 heading_start = Some(events.len());
@@ -164,23 +166,21 @@ fn unique_slug(text: &str, counts: &mut HashMap<String, u32>) -> String {
     slug
 }
 
+// GitHub's scheme, so links written for GitHub work here: drop punctuation,
+// keep hyphens and underscores, and turn each space into a hyphen.
 fn slugify(text: &str) -> String {
-    let mut slug = String::with_capacity(text.len());
-    let mut pending_dash = false;
-    for ch in text.chars() {
-        if ch.is_alphanumeric() {
-            if pending_dash && !slug.is_empty() {
-                slug.push('-');
-            }
-            pending_dash = false;
-            slug.extend(ch.to_lowercase());
-        } else {
-            // Collapse any run of spaces/punctuation into a single separator,
-            // emitted lazily so trailing separators never appear.
-            pending_dash = true;
-        }
-    }
-    slug
+    text.trim()
+        .chars()
+        .filter_map(|ch| match ch {
+            ' ' => Some('-'),
+            '-' | '_' => Some(ch),
+            // Combining accents, for text that isn't in composed form.
+            '\u{300}'..='\u{36f}' => Some(ch),
+            _ if ch.is_alphanumeric() => Some(ch),
+            _ => None,
+        })
+        .flat_map(char::to_lowercase)
+        .collect()
 }
 
 fn escape_html(input: &str) -> String {
@@ -268,8 +268,12 @@ mod tests {
     fn headings_get_slugged_anchor_ids() {
         let html = render_markdown_to_html("## Getting Started!\n\n### API & Usage");
         assert!(html.contains("<h2 id=\"getting-started\">"));
-        // Punctuation is dropped, the ampersand collapses to a single separator.
-        assert!(html.contains("<h3 id=\"api-usage\">"));
+        // Same ids as GitHub: punctuation is dropped, every space is a hyphen.
+        assert!(html.contains("<h3 id=\"api--usage\">"));
+
+        let html = render_markdown_to_html("# What's new\n\n# my_func-x");
+        assert!(html.contains("id=\"whats-new\""));
+        assert!(html.contains("id=\"my_func-x\""));
     }
 
     #[test]

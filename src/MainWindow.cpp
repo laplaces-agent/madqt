@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QChildEvent>
 #include <QCloseEvent>
+#include <QDesktopServices>
 #include <QDialog>
 #include <QDir>
 #include <QDragEnterEvent>
@@ -18,6 +19,7 @@
 #include <QFileSystemWatcher>
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QResizeEvent>
@@ -62,6 +64,19 @@ QString firstLocalMarkdownPath(const QMimeData *mimeData)
     }
 
     return {};
+}
+
+bool hasMarkdownSuffix(const QFileInfo &fileInfo)
+{
+    // Same suffixes as the filter in chooseMarkdownFile().
+    static const QStringList suffixes {
+        QStringLiteral("md"),
+        QStringLiteral("markdown"),
+        QStringLiteral("mdown"),
+        QStringLiteral("mkd"),
+        QStringLiteral("mkdn"),
+    };
+    return suffixes.contains(fileInfo.suffix(), Qt::CaseInsensitive);
 }
 
 QString jsStringLiteral(const QString &value)
@@ -367,12 +382,13 @@ void MainWindow::createToolBar()
 void MainWindow::createUi()
 {
     viewer = new QWebEngineView(this);
-    auto *page = new LinkPolicyWebPage(LinkPolicy::OpenExternally, viewer);
+    page = new LinkPolicyWebPage(LinkPolicy::OpenExternally, viewer);
     viewer->setPage(page);
     // Queued: the signal fires inside WebEngine's navigation callback, which
     // must return before we create windows or run a modal error dialog.
-    connect(page, &LinkPolicyWebPage::markdownLinkClicked, this, &MainWindow::openLinkedMarkdown,
+    connect(page, &LinkPolicyWebPage::fileLinkClicked, this, &MainWindow::openLinkedFile,
         Qt::QueuedConnection);
+    connect(page, &QWebEnginePage::linkHovered, this, &MainWindow::showLinkAddress);
     viewer->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(viewer, &QWebEngineView::customContextMenuRequested, this, &MainWindow::showViewerContextMenu);
     setCentralWidget(viewer);
@@ -393,6 +409,40 @@ void MainWindow::createUi()
     installDragDropFilter(viewer);
 
     showWelcomeMessage();
+}
+
+void MainWindow::showLinkAddress(const QString &address)
+{
+    if (linkAddress == nullptr) {
+        linkAddress = new QLabel(this);
+        linkAddress->setTextFormat(Qt::PlainText);
+        linkAddress->setAttribute(Qt::WA_TransparentForMouseEvents);
+        linkAddress->setAutoFillBackground(true);
+        linkAddress->setContentsMargins(8, 3, 8, 3);
+    }
+    if (address.isEmpty()) {
+        linkAddress->hide();
+        return;
+    }
+
+    const QUrl url(address);
+    QString text = address;
+    if (url.isLocalFile()) {
+        // Links within the document resolve against its folder.
+        const bool sameDocument = url.hasFragment()
+            && url.matches(currentBaseUrl, QUrl::RemoveFragment);
+        const QString fragment = url.hasFragment()
+            ? QLatin1Char('#') + url.fragment(QUrl::FullyDecoded)
+            : QString();
+        text = (sameDocument ? QString() : QDir::toNativeSeparators(url.toLocalFile())) + fragment;
+    }
+
+    const QRect area = centralWidget()->geometry();
+    linkAddress->setText(linkAddress->fontMetrics().elidedText(text, Qt::ElideMiddle, area.width() * 3 / 4));
+    linkAddress->adjustSize();
+    linkAddress->move(area.left(), area.bottom() + 1 - linkAddress->height());
+    linkAddress->show();
+    linkAddress->raise();
 }
 
 void MainWindow::showViewerContextMenu(const QPoint &position)
@@ -805,19 +855,38 @@ void MainWindow::openDocumentInNewWindow()
     createSiblingWindow()->loadMarkdownFile(filePath);
 }
 
-void MainWindow::openLinkedMarkdown(const QUrl &url)
+void MainWindow::openLinkedFile(const QUrl &url)
 {
-    const QString filePath = url.toLocalFile();
+    QString filePath = url.toLocalFile();
+    // Wiki links name a page without its suffix.
+    if (!QFileInfo::exists(filePath) && QFileInfo(filePath + QStringLiteral(".md")).isFile()) {
+        filePath += QStringLiteral(".md");
+    }
+
     const QFileInfo fileInfo(filePath);
-    // Check first so a broken link doesn't leave an empty window behind.
-    if (!fileInfo.isFile() || !fileInfo.isReadable()) {
+    if (!fileInfo.exists()) {
+        page->showNotice(tr("File not found: %1").arg(QDir::toNativeSeparators(filePath)));
+        return;
+    }
+    if (!fileInfo.isFile() || !hasMarkdownSuffix(fileInfo)) {
+        QDesktopServices::openUrl(url);
+        return;
+    }
+
+    const QString anchor = url.fragment(QUrl::FullyDecoded);
+    if (!currentFile.isEmpty() && fileInfo == QFileInfo(currentFile)) {
+        page->goToSection(anchor);
+        return;
+    }
+    // Check first so an unreadable file doesn't leave an empty window behind.
+    if (!fileInfo.isReadable()) {
         showOpenError(filePath);
         return;
     }
 
     MainWindow *window = createSiblingWindow();
     if (window->loadMarkdownFile(filePath)) {
-        window->scrollToAnchorAfterLoad(url.fragment(QUrl::FullyDecoded));
+        window->scrollToAnchorAfterLoad(anchor);
     }
 }
 
@@ -835,15 +904,7 @@ void MainWindow::scrollToAnchorAfterLoad(const QString &anchor)
                 return;
             }
             QObject::disconnect(*connection);
-            // Scroll again once web fonts settle, as in setHtmlPreservingScroll.
-            const QString script = QStringLiteral(
-                "(function(){var id=%1;"
-                "var el=document.getElementById(id)||document.getElementsByName(id)[0];"
-                "if(!el){return;}el.scrollIntoView();"
-                "if(document.fonts&&document.fonts.ready){"
-                "document.fonts.ready.then(function(){el.scrollIntoView();});}})();")
-                .arg(jsStringLiteral(anchor));
-            viewer->page()->runJavaScript(script);
+            page->goToSection(anchor);
         });
 }
 
@@ -905,8 +966,8 @@ rendered by madqt.
   as you type
 - **Themes** live in the menu (`F10`) — pick Light, Dark, or Sepia, or craft
   your own
-- **Links** open in your browser, or in a new window for markdown files; anchors
-  scroll in place
+- **Links** open in your browser, or in a new window for markdown files; section
+  links scroll in place
 - **Zoom** with `Ctrl++` / `Ctrl+-`, reset with `Ctrl+0`
 - Documents reload on disk changes, so edits show up live
 )");
