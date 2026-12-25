@@ -9,9 +9,11 @@
 
 #include <functional>
 
+class LinkPolicyWebPage;
 class QAction;
 class QFileSystemWatcher;
 class QFrame;
+class QLabel;
 class QLineEdit;
 class QMenu;
 class QWebEngineView;
@@ -70,6 +72,7 @@ private:
     void setFindBarVisible(bool visible);
     void setFindFeedback(bool found);
     void positionFindBar();
+    void showLinkAddress(const QString &address);
     void showViewerContextMenu(const QPoint &position);
     void performFind(bool backwards = false);
     void applyAppearance(const MarkdownAppearance &appearance);
@@ -78,7 +81,7 @@ private:
     QString chooseMarkdownFile();
     void openDocument();
     void openDocumentInNewWindow();
-    void openLinkedMarkdown(const QUrl &url);
+    void openLinkedFile(const QUrl &url);
     void scrollToAnchorAfterLoad(const QString &anchor);
     void showOpenError(const QString &filePath);
     void newWindow();
@@ -97,6 +100,8 @@ private:
     ThemeManager themeManager;
     MarkdownAppearance appearance {MarkdownAppearance::defaults()};
     QWebEngineView *viewer {};
+    LinkPolicyWebPage *page {};
+    QLabel *linkAddress {};
     QFileSystemWatcher *fileWatcher {};
     QMenu *recentFilesMenu {};
     QFrame *findBar {};
