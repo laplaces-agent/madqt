@@ -55,11 +55,14 @@ private slots:
         QSignalSpy loaded(viewer, &QWebEngineView::loadFinished);
         QVERIFY(window->loadMarkdownFile(first));
         QTRY_VERIFY_WITH_TIMEOUT(!loaded.isEmpty(), kTimeoutMs);
+        toggle = nullptr;
         for (QAction *action : window->actions()) {
             if (action->shortcut() == QKeySequence(Qt::CTRL | Qt::Key_T)) {
-                action->setChecked(true);
+                toggle = action;
             }
         }
+        QVERIFY(toggle);
+        toggle->setChecked(true);
         QVERIFY(panel->isVisible());
         // Wait for the first document's own headings, so each test starts from a
         // settled outline.
@@ -93,6 +96,17 @@ private slots:
         QCOMPARE(filter->text(), QStringLiteral("bet"));
     }
 
+    void reopeningResetsOutline()
+    {
+        tree->topLevelItem(0)->setExpanded(false);
+        tree->setCurrentItem(tree->topLevelItem(0));
+        toggle->setChecked(false);
+        toggle->setChecked(true);
+        QTRY_COMPARE_WITH_TIMEOUT(visibleHeadings(), QStringList({"Alpha", "Beta"}), kTimeoutMs);
+        QTRY_VERIFY_WITH_TIMEOUT(tree->topLevelItem(0)->isExpanded(), kTimeoutMs);
+        QVERIFY(!tree->currentItem());
+    }
+
 private:
     QStringList visibleHeadings() const
     {
@@ -110,6 +124,7 @@ private:
     TocPanel *panel {};
     QTreeWidget *tree {};
     QLineEdit *filter {};
+    QAction *toggle {};
 };
 
 int main(int argc, char *argv[])

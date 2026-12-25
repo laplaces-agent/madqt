@@ -122,8 +122,8 @@ bool MainWindow::loadMarkdownFile(const QString &filePath, LoadMode mode)
 
     currentBaseUrl = QUrl::fromLocalFile(fileInfo.absolutePath() + '/');
     currentMarkdown = markdown;
-    // A filter typed for the previous document would hide the new one's headings.
-    tocPanel->clearFilter();
+    // The previous document's headings and filter don't apply to this one.
+    tocPanel->reset();
     renderCurrentDocument();
 
     const QString absolutePath = fileInfo.absoluteFilePath();
@@ -487,6 +487,7 @@ void MainWindow::setTocVisible(bool visible)
         if (findAction->isChecked()) {
             findAction->setChecked(false);
         }
+        tocPanel->reset();
         populateToc();
         positionTocOverlay();
         tocPanel->show();

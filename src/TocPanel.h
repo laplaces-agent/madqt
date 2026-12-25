@@ -28,7 +28,8 @@ public:
     explicit TocPanel(QWidget *parent = nullptr);
 
     void setHeadings(const QList<Heading> &headings);
-    void clearFilter();
+    // Forgets the headings, filter, selection and collapsed sections.
+    void reset();
 
 signals:
     void headingActivated(const QString &id);

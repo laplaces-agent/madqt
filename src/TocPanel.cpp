@@ -75,7 +75,7 @@ TocPanel::TocPanel(QWidget *parent)
 void TocPanel::setHeadings(const QList<Heading> &headings)
 {
     // Reloads usually leave the headings alone; keep the selection and scroll
-    // position then. The tree is only empty before the first call.
+    // position then. The tree is only empty before the first call or after reset().
     if (tree->topLevelItemCount() > 0 && headings == currentHeadings) {
         return;
     }
@@ -116,9 +116,11 @@ void TocPanel::setHeadings(const QList<Heading> &headings)
     }
 }
 
-void TocPanel::clearFilter()
+void TocPanel::reset()
 {
     searchField->clear();
+    tree->clear();
+    currentHeadings.clear();
 }
 
 void TocPanel::showEvent(QShowEvent *event)
