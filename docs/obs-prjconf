@@ -1,0 +1,2 @@
+# Inherit the Debian:Next build configuration. Add Prefer entries here if
+# OBS reports an ambiguous build dependency for MadQt.

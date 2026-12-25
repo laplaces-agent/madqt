@@ -1,0 +1,102 @@
+madqt source package
+====================
+
+Branches and tags
+-----------------
+
+Upstream development and release tags (vX.Y.Z) live on main. This packaging
+lives on debian/latest and is built with git-buildpackage; Debian revisions
+are tagged debian/X.Y.Z-N, so they never collide with upstream tags. See
+debian/gbp.conf.
+
+Component tarballs
+------------------
+
+The build runs without network access. Besides madqt_X.Y.Z.orig.tar.xz
+(exported from the upstream tag), the 3.0 (quilt) source package carries
+two component tarballs:
+
+  madqt_X.Y.Z.orig-vendor.tar.xz     unpacks to vendor/
+  madqt_X.Y.Z.orig-corrosion.tar.xz  unpacks to corrosion/
+
+vendor/ holds every crate in flatpak/cargo-sources.json, the list the
+Flatpak build already uses. It is the union of rust/Cargo.lock and
+cxxbridge-cmd's own lockfile: Corrosion's corrosion_add_cxxbridge() builds
+the cxxbridge generator with "cargo install cxxbridge-cmd --locked" at the
+exact version of the cxx crate, and that lockfile pins older clap, syn and
+quote releases than the library uses. Each crate is checked against the
+sha256 in that file. debian/rules points CARGO_HOME at a config that
+replaces crates.io with vendor/ and sets net.offline.
+
+corrosion/ is Corrosion at the commit pinned in CMakeLists.txt. debian/rules
+passes it as FETCHCONTENT_SOURCE_DIR_CORROSION with
+FETCHCONTENT_FULLY_DISCONNECTED and disables find_package(Corrosion), so the
+same Corrosion version is used on every suite whether or not the suite
+packages one.
+
+Regenerate both after changing rust/Cargo.lock, the cxx version or the
+Corrosion pin (refresh flatpak/cargo-sources.json first with
+flatpak-cargo-generator.py over both lockfiles):
+
+  debian/make-orig-components.py X.Y.Z ../tarballs \
+      [--crate-cache ~/.cargo/registry/cache/index.crates.io-*] \
+      [--corrosion-src /path/to/corrosion/checkout]
+
+Then regenerate the vendor stanzas in debian/copyright from the crates'
+Cargo.toml license fields.
+
+Building
+--------
+
+All three orig tarballs must exist in ../tarballs before gbp runs. gbp
+uses a single compression (xz, set in debian/gbp.conf) for every orig
+tarball, and if any of them is missing it tries to regenerate all of them
+from the upstream tag, which fails because vendor/ and corrosion/ are not in
+the upstream tree. So create the main tarball explicitly, then build:
+
+  mkdir -p ../tarballs
+  git archive --prefix=madqt-X.Y.Z/ vX.Y.Z | xz -c \
+      > ../tarballs/madqt_X.Y.Z.orig.tar.xz
+  debian/make-orig-components.py X.Y.Z ../tarballs
+  gbp buildpackage            # sbuild -d unstable, tarballs from ../tarballs
+
+pristine-tar is off.
+
+Bundled code
+------------
+
+The binary embeds, through Qt resource files, the IBM Plex, Source Sans 3,
+Source Serif 4 and JetBrains Mono fonts (OFL-1.1) and the minified KaTeX
+and Mermaid releases (MIT). They are served to the page over the internal
+madqt: scheme rather than loaded from the system, so the rendered page does
+not depend on the installed fonts or JavaScript libraries. Only minified
+JavaScript ships in the upstream tree; a Debian main upload would need the
+non-minified sources or the packaged libjs-katex and Mermaid instead.
+
+The license files of the bundled fonts and JavaScript and of every vendored
+crate are installed unmodified under /usr/share/doc/madqt/licenses/
+(debian/rules, execute_after_dh_installdocs), since debian/copyright refers
+readers to them.
+
+Gaps before a Debian main upload
+--------------------------------
+
+This packaging targets a personal or OBS repository. For Debian main:
+
+ * mermaid.min.js and katex.min.js are minified and their sources are not in
+   the upstream tree (lintian source-is-missing). Either add the
+   non-minified sources as a component or use the packaged KaTeX (libjs-katex)
+   and a packaged Mermaid, which upstream would need to support.
+ * The fonts are copies of fonts Debian packages (fonts-ibm-plex,
+   fonts-adobe-sourcesans3, fonts-jetbrains-mono, ...). The ftp-masters may
+   ask for system fonts instead of embedded copies.
+ * Debian policy expects Rust dependencies from librust-*-dev packages
+   (dh-cargo / debcargo) rather than a vendor tarball, and Corrosion from the
+   corrosion package. cxxbridge-cmd and cxx would then have to be the same
+   version, and rust/Cargo.lock could not be used with --locked.
+ * The vendor stanzas in debian/copyright name "the authors of each crate"
+   rather than per-crate copyright lines; a main upload needs the actual
+   copyright holders from each crate.
+ * The statically linked crates are not declared in Static-Built-Using.
+ * Rust code is compiled with Corrosion's release profile, without Debian's
+   RUSTFLAGS (no dpkg-buildflags hardening or debug info for the Rust part).

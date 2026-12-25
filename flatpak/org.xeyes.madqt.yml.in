@@ -50,6 +50,21 @@ modules:
     sources:
       - type: dir
         path: @CMAKE_SOURCE_DIR@
+        # Build trees, bundles and Debian inputs are not application source.
+        skip:
+          - .git
+          - .claude
+          - .flatpak-builder
+          - build
+          - flatpak-build
+          - flatpak-repo
+          - madqt.flatpak
+          - rust/.claude
+          - rust/target
+          - rust/vendor
+          - debian
+          - vendor
+          - corrosion
       # Every crate needed offline, pinned by URL and sha256 so flatpak-builder
       # fetches and verifies them before the build starts. Source replacement is
       # global, so this must be the union of rust/Cargo.lock and cxxbridge-cmd's

@@ -1,0 +1,15 @@
+<project name="home:bsdf:madqt">
+  <title>MadQt</title>
+  <description>Read-only Markdown viewer built on Qt WebEngine.</description>
+  <person userid="bsdf" role="maintainer"/>
+  <publish>
+    <disable/>
+  </publish>
+  <access>
+    <disable/>
+  </access>
+  <repository name="Debian_Unstable">
+    <path project="Debian:Next" repository="standard"/>
+    <arch>x86_64</arch>
+  </repository>
+</project>

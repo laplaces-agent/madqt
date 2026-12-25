@@ -1,0 +1,42 @@
+.TH MADQT 1 2026-12-14 "madqt 0.1.0" "User Commands"
+.SH NAME
+madqt \- read-only Markdown viewer
+.SH SYNOPSIS
+.B madqt
+.RI [ options ]
+.RI [ file ]
+.SH DESCRIPTION
+.B madqt
+renders a Markdown file with syntax-highlighted code blocks, Mermaid
+diagrams and KaTeX math.
+Relative images and links resolve from the directory of
+.IR file .
+The view reloads when the file changes on disk.
+.SH OPTIONS
+.TP
+.B \-h, \-\-help
+Show the options and exit.
+.TP
+.B \-v, \-\-version
+Print the version and exit.
+.TP
+.B \-\-check\-images
+Render
+.IR file ,
+print the base URL followed by one line per image, either
+.B ok
+or
+.BR missing ,
+then exit.
+The exit status is 0 when the page loaded, 3 when
+.I file
+cannot be read or the page failed to load, and 4 on timeout.
+Use with
+.B QT_QPA_PLATFORM=offscreen
+for a check without a display.
+.SH FILES
+.TP
+.I ~/.config/madqt/madqt.conf
+Window geometry, recent files and themes.
+.SH SEE ALSO
+.I /usr/share/doc/madqt/examples/demo.md

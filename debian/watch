@@ -1,0 +1,7 @@
+# Tracks the main upstream tarball only. The vendor and corrosion component
+# tarballs are generated with debian/make-orig-components.py; see
+# debian/README.source.
+version=4
+opts="filenamemangle=s%(?:.*?)?v?@ANY_VERSION@(@ARCHIVE_EXT@)%@PACKAGE@-$1$2%" \
+  https://github.com/laplaces-agent/madqt/tags \
+  (?:.*?/)?v?@ANY_VERSION@@ARCHIVE_EXT@

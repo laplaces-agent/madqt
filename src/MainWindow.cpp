@@ -98,10 +98,13 @@ MainWindow::MainWindow(QWidget *parent)
     restoreWindowGeometry();
 }
 
-bool MainWindow::loadMarkdownFile(const QString &filePath)
+bool MainWindow::loadMarkdownFile(const QString &filePath, LoadMode mode)
 {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        if (mode == LoadMode::Diagnostic) {
+            return false;
+        }
         QMessageBox::critical(
             this,
             tr("Unable to Open File"),
@@ -123,9 +126,38 @@ bool MainWindow::loadMarkdownFile(const QString &filePath)
 
     const QString absolutePath = fileInfo.absoluteFilePath();
     setCurrentFile(absolutePath);
+    if (mode == LoadMode::Diagnostic) {
+        return true;
+    }
     fileWatcher->addPath(absolutePath);
     addToRecentFiles(absolutePath);
     return true;
+}
+
+void MainWindow::reportImagesAfterNextLoad(ImageReport report)
+{
+    auto connection = std::make_shared<QMetaObject::Connection>();
+    *connection = connect(viewer, &QWebEngineView::loadFinished, this,
+        [this, report = std::move(report), connection](bool ok) {
+            QObject::disconnect(*connection);
+            if (!ok) {
+                report(false, currentBaseUrl, {});
+                return;
+            }
+            viewer->page()->runJavaScript(
+                QStringLiteral("Array.from(document.images).map(function(i){"
+                               "return [i.getAttribute('src') || '', i.currentSrc || i.src,"
+                               " i.complete && i.naturalWidth > 0];})"),
+                [baseUrl = currentBaseUrl, report](const QVariant &result) {
+                    QList<ImageStatus> images;
+                    for (const QVariant &entry : result.toList()) {
+                        const QVariantList fields = entry.toList();
+                        images.append({fields.value(0).toString(), fields.value(1).toString(),
+                            fields.value(2).toBool()});
+                    }
+                    report(true, baseUrl, images);
+                });
+        });
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

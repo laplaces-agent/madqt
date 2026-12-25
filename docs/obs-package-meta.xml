@@ -1,0 +1,5 @@
+<package name="madqt" project="home:bsdf:madqt">
+  <title>MadQt</title>
+  <description>Read-only Markdown viewer with syntax highlighting, Mermaid diagrams and KaTeX math.</description>
+  <url>https://github.com/laplaces-agent/madqt</url>
+</package>

@@ -71,8 +71,11 @@ add_executable(madqt
     resources/scripts.qrc
 )
 
+configure_file(src/Version.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h" @ONLY)
+
 target_include_directories(madqt PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )
 
 target_link_libraries(madqt PRIVATE
@@ -120,5 +123,19 @@ install(CODE [[
         endif()
     endif()
 ]])
+
+include(CTest)
+if(BUILD_TESTING)
+    add_test(NAME relative-images
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/relative-images.sh"
+            "${CMAKE_CURRENT_BINARY_DIR}/relative-images-fixture"
+            "${CMAKE_CURRENT_SOURCE_DIR}/demo/logo.svg"
+            -- "$<TARGET_FILE:madqt>"
+    )
+    set_tests_properties(relative-images PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/relative-images-config"
+        TIMEOUT 120
+    )
+endif()
 
 add_subdirectory(flatpak)

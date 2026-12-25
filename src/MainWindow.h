@@ -3,8 +3,11 @@
 #include "MarkdownAppearance.h"
 #include "ThemeManager.h"
 
+#include <QList>
 #include <QMainWindow>
 #include <QUrl>
+
+#include <functional>
 
 class QAction;
 class QFileSystemWatcher;
@@ -21,7 +24,24 @@ class MainWindow final : public QMainWindow
 public:
     explicit MainWindow(QWidget *parent = nullptr);
 
-    bool loadMarkdownFile(const QString &filePath);
+    enum class LoadMode {
+        Interactive,
+        // No dialogs, file watching or recent-files entry; failures return false.
+        Diagnostic,
+    };
+
+    bool loadMarkdownFile(const QString &filePath, LoadMode mode = LoadMode::Interactive);
+
+    struct ImageStatus {
+        QString source;
+        QString resolvedUrl;
+        bool loaded {};
+    };
+    using ImageReport = std::function<void(bool pageLoaded, const QUrl &baseUrl, const QList<ImageStatus> &images)>;
+
+    // Calls report once the next page load finishes, with every <img> in the
+    // document and whether it decoded (naturalWidth > 0).
+    void reportImagesAfterNextLoad(ImageReport report);
 
 protected:
     void closeEvent(QCloseEvent *event) override;

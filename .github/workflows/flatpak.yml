@@ -3,6 +3,7 @@ name: Build Flatpak
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -10,6 +11,9 @@ on:
         description: 'Branch, tag, or commit SHA to build'
         required: false
         default: ''
+
+permissions:
+  contents: read
 
 jobs:
   flatpak:
@@ -23,19 +27,46 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
 
-      - name: Generate flatpak manifest
-        run: sed "s|@CMAKE_SOURCE_DIR@|$PWD|g" flatpak/org.xeyes.madqt.yml.in > flatpak/org.xeyes.madqt.yml
+      - name: Check tag matches project version
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^project(madqt VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)
+          test "$GITHUB_REF_NAME" = "v$version"
 
       # The kde-6.10 image ships the KDE runtime and SDK but not the
       # QtWebEngine BaseApp the manifest declares, nor the rust-stable SDK
       # extension, so let flatpak-builder resolve whatever the manifest needs.
-      - name: Build Flatpak
-        run: flatpak-builder --install-deps-from=flathub --repo=flatpak-repo --force-clean --disable-rofiles-fuse flatpak-build flatpak/org.xeyes.madqt.yml
+      - name: Build Flatpak bundle
+        run: flatpak/build-bundle.sh -w "$RUNNER_TEMP/flatpak-release" -o madqt.flatpak -- --install-deps-from=flathub --disable-rofiles-fuse
 
-      - name: Create Flatpak bundle
-        run: flatpak build-bundle flatpak-repo madqt.flatpak org.xeyes.madqt
+      # Installs the exact artifact into a fresh per-user installation, then
+      # checks --version and that relative images render.
+      - name: Check installed bundle
+        run: flatpak/check-bundle.sh madqt.flatpak
+
+      - name: Name bundle after version
+        id: name
+        run: |
+          version=$(sed -n 's/^project(madqt VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)
+          mv madqt.flatpak "madqt-$version-x86_64.flatpak"
+          echo "file=madqt-$version-x86_64.flatpak" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
         with:
           name: madqt-flatpak
-          path: madqt.flatpak
+          path: ${{ steps.name.outputs.file }}
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: flatpak
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: madqt-flatpak
+      - name: Create draft release with bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" madqt-*.flatpak --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$GITHUB_REF_NAME" --generate-notes

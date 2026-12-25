@@ -1,0 +1,392 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: madqt
+Upstream-Contact: https://github.com/laplaces-agent/madqt/issues
+Source: https://github.com/laplaces-agent/madqt
+Comment:
+ The source package has two component tarballs besides the upstream
+ release: vendor (the Rust crates the build needs, as pinned in
+ flatpak/cargo-sources.json) and corrosion (the Corrosion CMake module at the
+ commit pinned in CMakeLists.txt). See debian/README.source. Crate copyright
+ holders are those named in each crate's Cargo.toml and license files.
+ The binary package ships the bundled fonts' and JavaScript libraries'
+ license files and every vendored crate's LICENSE, COPYING, NOTICE and
+ UNLICENSE files unmodified in /usr/share/doc/madqt/licenses/.
+
+Files: *
+Copyright: 2026 laplaces-agent
+License: GPL-3+
+
+Files: resources/fonts/IBMPlex*
+Copyright: 2017 IBM Corp. with Reserved Font Name "Plex"
+License: OFL-1.1
+
+Files: resources/fonts/JetBrainsMono*
+Copyright: 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+License: OFL-1.1
+
+Files: resources/fonts/SourceSans3*
+Copyright: 2010-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+License: OFL-1.1
+
+Files: resources/fonts/SourceSerif4*
+Copyright: 2014-2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+License: OFL-1.1
+
+Files: resources/scripts/katex/*
+Copyright: 2013-2020 Khan Academy and other contributors
+License: Expat
+
+Files: resources/scripts/mermaid.min.js
+Copyright: 2014-2022 Knut Sveidqvist
+License: Expat
+Comment: The minified file is the upstream release build. Mermaid's
+ non-minified source is not part of this package; see debian/README.source.
+
+Files: corrosion/*
+Copyright: 2018 Andrew Gaspar
+ Corrosion contributors
+License: Expat
+
+Files: debian/*
+Copyright: 2026 BEN ENGLISCH <EMAILBEN145@gmail.com>
+License: GPL-3+
+
+Files: vendor/anstyle-1.0.13/*
+ vendor/anstyle-1.0.14/*
+ vendor/base64-0.22.1/*
+ vendor/bitflags-2.11.0/*
+ vendor/cc-1.2.60/*
+ vendor/cfg-if-1.0.4/*
+ vendor/clap-4.5.54/*
+ vendor/clap-4.6.1/*
+ vendor/clap_builder-4.5.54/*
+ vendor/clap_builder-4.6.0/*
+ vendor/clap_lex-0.7.7/*
+ vendor/clap_lex-1.1.0/*
+ vendor/crc32fast-1.5.0/*
+ vendor/cxx-1.0.194/*
+ vendor/cxx-build-1.0.194/*
+ vendor/cxxbridge-cmd-1.0.194/*
+ vendor/cxxbridge-flags-1.0.194/*
+ vendor/cxxbridge-macro-1.0.194/*
+ vendor/deranged-0.5.8/*
+ vendor/find-msvc-tools-0.1.9/*
+ vendor/flate2-1.1.9/*
+ vendor/getopts-0.2.24/*
+ vendor/hashbrown-0.16.1/*
+ vendor/hashbrown-0.17.0/*
+ vendor/itoa-1.0.18/*
+ vendor/link-cplusplus-1.0.12/*
+ vendor/linked-hash-map-0.5.6/*
+ vendor/num-conv-0.2.2/*
+ vendor/once_cell-1.21.4/*
+ vendor/powerfmt-0.2.0/*
+ vendor/proc-macro2-1.0.105/*
+ vendor/proc-macro2-1.0.106/*
+ vendor/quote-1.0.43/*
+ vendor/quote-1.0.45/*
+ vendor/regex-automata-0.4.14/*
+ vendor/regex-syntax-0.8.11/*
+ vendor/scratch-1.0.9/*
+ vendor/serde-1.0.228/*
+ vendor/serde_core-1.0.228/*
+ vendor/serde_derive-1.0.228/*
+ vendor/serde_json-1.0.150/*
+ vendor/shlex-1.3.0/*
+ vendor/syn-2.0.114/*
+ vendor/syn-2.0.117/*
+ vendor/thiserror-2.0.18/*
+ vendor/thiserror-impl-2.0.18/*
+ vendor/time-0.3.49/*
+ vendor/time-core-0.1.9/*
+ vendor/time-macros-0.2.29/*
+ vendor/unicase-2.9.0/*
+ vendor/unicode-width-0.2.2/*
+ vendor/windows-link-0.2.1/*
+ vendor/windows-sys-0.61.2/*
+ vendor/yaml-rust-0.4.5/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: Expat or Apache-2.0
+
+Files: vendor/bincode-1.3.3/*
+ vendor/fancy-regex-0.16.2/*
+ vendor/plist-1.9.0/*
+ vendor/pulldown-cmark-0.13.3/*
+ vendor/pulldown-cmark-escape-0.11.0/*
+ vendor/quick-xml-0.39.4/*
+ vendor/simd-adler32-0.3.9/*
+ vendor/strsim-0.11.1/*
+ vendor/syntect-5.3.0/*
+ vendor/zmij-1.0.21/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: Expat
+
+Files: vendor/aho-corasick-1.1.4/*
+ vendor/memchr-2.8.0/*
+ vendor/same-file-1.0.6/*
+ vendor/termcolor-1.4.1/*
+ vendor/walkdir-2.5.0/*
+ vendor/winapi-util-0.1.11/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: Unlicense or Expat
+
+Files: vendor/bit-set-0.8.0/*
+ vendor/bit-vec-0.8.0/*
+ vendor/equivalent-1.0.2/*
+ vendor/fnv-1.0.7/*
+ vendor/indexmap-2.13.0/*
+ vendor/indexmap-2.14.0/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: Apache-2.0 or Expat
+
+Files: vendor/unicode-ident-1.0.22/*
+ vendor/unicode-ident-1.0.24/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: (Expat or Apache-2.0) and Unicode-3.0
+
+Files: vendor/adler2-2.0.1/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: 0BSD or Expat or Apache-2.0
+
+Files: vendor/codespan-reporting-0.13.1/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: Apache-2.0
+
+Files: vendor/foldhash-0.2.0/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: Zlib
+
+Files: vendor/miniz_oxide-0.8.9/*
+Copyright: The authors of each crate, as listed in its Cargo.toml
+License: Expat or Zlib or Apache-2.0
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License"); you may
+ not use this file except in compliance with the License.
+ .
+ On Debian systems, the complete text of the Apache License, Version 2.0
+ can be found in /usr/share/common-licenses/Apache-2.0.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: OFL-1.1
+ This Font Software is licensed under the SIL Open Font License, Version 1.1.
+ .
+ This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+ .
+ .
+ -----------------------------------------------------------
+ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+ -----------------------------------------------------------
+ .
+ PREAMBLE
+ The goals of the Open Font License (OFL) are to stimulate worldwide
+ development of collaborative font projects, to support the font creation
+ efforts of academic and linguistic communities, and to provide a free and
+ open framework in which fonts may be shared and improved in partnership
+ with others.
+ .
+ The OFL allows the licensed fonts to be used, studied, modified and
+ redistributed freely as long as they are not sold by themselves. The
+ fonts, including any derivative works, can be bundled, embedded,
+ redistributed and/or sold with any software provided that any reserved
+ names are not used by derivative works. The fonts and derivatives,
+ however, cannot be released under any other type of license. The
+ requirement for fonts to remain under this license does not apply
+ to any document created using the fonts or their derivatives.
+ .
+ DEFINITIONS
+ "Font Software" refers to the set of files released by the Copyright
+ Holder(s) under this license and clearly marked as such. This may
+ include source files, build scripts and documentation.
+ .
+ "Reserved Font Name" refers to any names specified as such after the
+ copyright statement(s).
+ .
+ "Original Version" refers to the collection of Font Software components as
+ distributed by the Copyright Holder(s).
+ .
+ "Modified Version" refers to any derivative made by adding to, deleting,
+ or substituting -- in part or in whole -- any of the components of the
+ Original Version, by changing formats or by porting the Font Software to a
+ new environment.
+ .
+ "Author" refers to any designer, engineer, programmer, technical
+ writer or other person who contributed to the Font Software.
+ .
+ PERMISSION & CONDITIONS
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of the Font Software, to use, study, copy, merge, embed, modify,
+ redistribute, and sell modified and unmodified copies of the Font
+ Software, subject to the following conditions:
+ .
+ 1) Neither the Font Software nor any of its individual components,
+ in Original or Modified Versions, may be sold by itself.
+ .
+ 2) Original or Modified Versions of the Font Software may be bundled,
+ redistributed and/or sold with any software, provided that each copy
+ contains the above copyright notice and this license. These can be
+ included either as stand-alone text files, human-readable headers or
+ in the appropriate machine-readable metadata fields within text or
+ binary files as long as those fields can be easily viewed by the user.
+ .
+ 3) No Modified Version of the Font Software may use the Reserved Font
+ Name(s) unless explicit written permission is granted by the corresponding
+ Copyright Holder. This restriction only applies to the primary font name as
+ presented to the users.
+ .
+ 4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+ Software shall not be used to promote, endorse or advertise any
+ Modified Version, except to acknowledge the contribution(s) of the
+ Copyright Holder(s) and the Author(s) or with their explicit written
+ permission.
+ .
+ 5) The Font Software, modified or unmodified, in part or in whole,
+ must be distributed entirely under this license, and must not be
+ distributed under any other license. The requirement for fonts to
+ remain under this license does not apply to any document created
+ using the Font Software.
+ .
+ TERMINATION
+ This license becomes null and void if any of the above conditions are
+ not met.
+ .
+ DISCLAIMER
+ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+ OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+ COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+ OTHER DEALINGS IN THE FONT SOFTWARE.
+
+License: Unlicense
+ This is free and unencumbered software released into the public domain.
+ .
+ Anyone is free to copy, modify, publish, use, compile, sell, or
+ distribute this software, either in source code form or as a compiled
+ binary, for any purpose, commercial or non-commercial, and by any
+ means.
+ .
+ In jurisdictions that recognize copyright laws, the author or authors
+ of this software dedicate any and all copyright interest in the
+ software to the public domain. We make this dedication for the benefit
+ of the public at large and to the detriment of our heirs and
+ successors. We intend this dedication to be an overt act of
+ relinquishment in perpetuity of all present and future rights to this
+ software under copyright law.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+ OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ OTHER DEALINGS IN THE SOFTWARE.
+ .
+ For more information, please refer to <http://unlicense.org/>
+
+License: Zlib
+ This software is provided 'as-is', without any express or implied warranty. In
+ no event will the authors be held liable for any damages arising from the use of
+ this software.
+ .
+ Permission is granted to anyone to use this software for any purpose, including
+ commercial applications, and to alter it and redistribute it freely, subject to
+ the following restrictions:
+ .
+ 1. The origin of this software must not be misrepresented; you must not claim
+     that you wrote the original software. If you use this software in a product,
+     an acknowledgment in the product documentation would be appreciated but is
+     not required.
+ .
+ 2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+ .
+ 3. This notice may not be removed or altered from any source distribution.
+
+License: 0BSD
+ Permission to use, copy, modify, and/or distribute this software for
+ any purpose with or without fee is hereby granted.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+License: Unicode-3.0
+ UNICODE LICENSE V3
+ .
+ COPYRIGHT AND PERMISSION NOTICE
+ .
+ Copyright © 1991-2023 Unicode, Inc.
+ .
+ NOTICE TO USER: Carefully read the following legal agreement. BY
+ DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+ SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+ TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+ DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+ .
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of data files and any associated documentation (the "Data Files") or
+ software and any associated documentation (the "Software") to deal in the
+ Data Files or Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, and/or sell
+ copies of the Data Files or Software, and to permit persons to whom the
+ Data Files or Software are furnished to do so, provided that either (a)
+ this copyright and permission notice appear with all copies of the Data
+ Files or Software, or (b) this copyright and permission notice appear in
+ associated Documentation.
+ .
+ THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+ KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+ THIRD PARTY RIGHTS.
+ .
+ IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+ BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+ OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+ WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+ FILES OR SOFTWARE.
+ .
+ Except as contained in this notice, the name of a copyright holder shall
+ not be used in advertising or otherwise to promote the sale, use or other
+ dealings in these Data Files or Software without prior written
+ authorization of the copyright holder.

@@ -1,0 +1,7 @@
+Test-Command: test "$(QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu madqt --version)" = "madqt $(dpkg-query -W -f '${source:Upstream-Version}' madqt)"
+Depends: madqt
+Restrictions: superficial, allow-stderr
+
+Test-Command: QTWEBENGINE_DISABLE_SANDBOX=1 QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu XDG_CONFIG_HOME="$AUTOPKGTEST_TMP/config" sh tests/relative-images.sh "$AUTOPKGTEST_TMP" /usr/share/doc/madqt/examples/logo.svg -- madqt
+Depends: madqt
+Restrictions: allow-stderr

@@ -1,0 +1,53 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+# Cargo reads only the vendored crates unpacked from the vendor component
+# tarball; nothing is fetched during the build.
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+export CARGO_TERM_COLOR = never
+# Keep build paths out of the Rust panic locations embedded in the binary.
+export RUSTFLAGS = --remap-path-prefix=$(CURDIR)=/usr/src/madqt
+# Corrosion would otherwise use a matching cxxbridge from ~/.cargo/bin.
+export HOME = $(CURDIR)/debian/home
+
+# The image regression test starts Chromium inside the build environment.
+export QTWEBENGINE_DISABLE_SANDBOX = 1
+export QTWEBENGINE_CHROMIUM_FLAGS = --disable-gpu
+
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+execute_before_dh_auto_configure:
+	mkdir -p $(CARGO_HOME) $(HOME)
+	printf '%s\n' \
+	  '[source.crates-io]' 'replace-with = "vendored-sources"' '' \
+	  '[source.vendored-sources]' 'directory = "$(CURDIR)/vendor"' '' \
+	  '[net]' 'offline = true' \
+	  > $(CARGO_HOME)/config.toml
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+	  -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+	  -DFETCHCONTENT_SOURCE_DIR_CORROSION=$(CURDIR)/corrosion \
+	  -DCMAKE_DISABLE_FIND_PACKAGE_Corrosion=ON
+
+execute_after_dh_auto_clean:
+	rm -rf debian/cargo-home debian/home
+
+# debian/copyright refers to the upstream notices of the bundled fonts,
+# JavaScript and Rust crates; ship them unmodified.
+LICENSEDIR = debian/madqt/usr/share/doc/madqt/licenses
+execute_after_dh_installdocs:
+	mkdir -p $(LICENSEDIR)/fonts $(LICENSEDIR)/javascript $(LICENSEDIR)/crates
+	cp -p resources/fonts/licenses/* $(LICENSEDIR)/fonts/
+	cp -p resources/scripts/licenses/* $(LICENSEDIR)/javascript/
+	set -e; for crate in vendor/*/; do \
+	  name=$$(basename $$crate); \
+	  for notice in $$crate/LICENSE* $$crate/LICENCE* $$crate/COPYING* \
+	                $$crate/NOTICE* $$crate/UNLICENSE*; do \
+	    [ -f "$$notice" ] || continue; \
+	    mkdir -p $(LICENSEDIR)/crates/$$name; \
+	    cp -p $$notice $(LICENSEDIR)/crates/$$name/; \
+	  done; \
+	done
