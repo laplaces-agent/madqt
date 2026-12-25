@@ -74,10 +74,17 @@ TocPanel::TocPanel(QWidget *parent)
 
 void TocPanel::setHeadings(const QList<Heading> &headings)
 {
-    // The search field is cleared on show(); don't touch it here. setHeadings is
-    // fed asynchronously from a runJavaScript callback that can land after the
-    // panel is already visible and focused — clearing it then would wipe whatever
-    // the user has started typing into the filter.
+    // Reloads usually leave the headings alone; keep the selection and scroll
+    // position then. The tree is only empty before the first call.
+    if (tree->topLevelItemCount() > 0 && headings == currentHeadings) {
+        return;
+    }
+    currentHeadings = headings;
+
+    // Don't clear the search field here. setHeadings is fed asynchronously from a
+    // runJavaScript callback that can land while the panel is visible and focused —
+    // clearing it then would wipe whatever the user has started typing into the
+    // filter. The filter is reapplied to the new items below instead.
     tree->clear();
 
     if (headings.isEmpty()) {
@@ -104,6 +111,14 @@ void TocPanel::setHeadings(const QList<Heading> &headings)
         stack.append({heading.level, item});
     }
     tree->expandAll();
+    if (!searchField->text().isEmpty()) {
+        applyFilter(searchField->text());
+    }
+}
+
+void TocPanel::clearFilter()
+{
+    searchField->clear();
 }
 
 void TocPanel::showEvent(QShowEvent *event)

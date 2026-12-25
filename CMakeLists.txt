@@ -45,12 +45,12 @@ corrosion_add_cxxbridge(madqt_rs
         FILES lib.rs
 )
 
-add_executable(madqt
+# Everything but main(), so tests can link the application code directly.
+add_library(madqt_core OBJECT
     src/AppearanceDialog.cpp
     src/AppearanceDialog.h
     src/LinkPolicyWebPage.cpp
     src/LinkPolicyWebPage.h
-    src/main.cpp
     src/MainWindow.cpp
     src/MainWindow.h
     src/ManageThemesDialog.cpp
@@ -71,24 +71,27 @@ add_executable(madqt
     resources/scripts.qrc
 )
 
+add_executable(madqt src/main.cpp)
+
 configure_file(src/Version.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h" @ONLY)
 
-target_include_directories(madqt PRIVATE
+target_include_directories(madqt_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_BINARY_DIR}/generated"
 )
 
-target_link_libraries(madqt PRIVATE
+target_link_libraries(madqt_core PUBLIC
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::WebEngineWidgets
     madqt_rs
+    dl pthread m
 )
 
-target_link_libraries(madqt PRIVATE dl pthread m)
+target_link_libraries(madqt PRIVATE madqt_core)
 
-target_compile_features(madqt PRIVATE cxx_std_20)
+target_compile_features(madqt_core PUBLIC cxx_std_20)
 
-target_compile_options(madqt PRIVATE
+target_compile_options(madqt_core PUBLIC
     -Wall
     -Wextra
     -Wpedantic
@@ -134,6 +137,15 @@ if(BUILD_TESTING)
     )
     set_tests_properties(relative-images PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/relative-images-config"
+        TIMEOUT 120
+    )
+
+    find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Test)
+    add_executable(outline-refresh-test tests/outline-refresh.cpp)
+    target_link_libraries(outline-refresh-test PRIVATE madqt_core Qt${QT_VERSION_MAJOR}::Test)
+    add_test(NAME outline-refresh COMMAND outline-refresh-test)
+    set_tests_properties(outline-refresh PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/outline-refresh-config"
         TIMEOUT 120
     )
 endif()
