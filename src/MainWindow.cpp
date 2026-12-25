@@ -105,10 +105,7 @@ bool MainWindow::loadMarkdownFile(const QString &filePath, LoadMode mode)
         if (mode == LoadMode::Diagnostic) {
             return false;
         }
-        QMessageBox::critical(
-            this,
-            tr("Unable to Open File"),
-            tr("Could not open:\n%1").arg(QDir::toNativeSeparators(filePath)));
+        showOpenError(filePath);
         return false;
     }
 
@@ -370,7 +367,12 @@ void MainWindow::createToolBar()
 void MainWindow::createUi()
 {
     viewer = new QWebEngineView(this);
-    viewer->setPage(new LinkPolicyWebPage(LinkPolicy::OpenExternally, viewer));
+    auto *page = new LinkPolicyWebPage(LinkPolicy::OpenExternally, viewer);
+    viewer->setPage(page);
+    // Queued: the signal fires inside WebEngine's navigation callback, which
+    // must return before we create windows or run a modal error dialog.
+    connect(page, &LinkPolicyWebPage::markdownLinkClicked, this, &MainWindow::openLinkedMarkdown,
+        Qt::QueuedConnection);
     viewer->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(viewer, &QWebEngineView::customContextMenuRequested, this, &MainWindow::showViewerContextMenu);
     setCentralWidget(viewer);
@@ -803,6 +805,56 @@ void MainWindow::openDocumentInNewWindow()
     createSiblingWindow()->loadMarkdownFile(filePath);
 }
 
+void MainWindow::openLinkedMarkdown(const QUrl &url)
+{
+    const QString filePath = url.toLocalFile();
+    const QFileInfo fileInfo(filePath);
+    // Check first so a broken link doesn't leave an empty window behind.
+    if (!fileInfo.isFile() || !fileInfo.isReadable()) {
+        showOpenError(filePath);
+        return;
+    }
+
+    MainWindow *window = createSiblingWindow();
+    if (window->loadMarkdownFile(filePath)) {
+        window->scrollToAnchorAfterLoad(url.fragment(QUrl::FullyDecoded));
+    }
+}
+
+void MainWindow::scrollToAnchorAfterLoad(const QString &anchor)
+{
+    if (anchor.isEmpty()) {
+        return;
+    }
+
+    auto connection = std::make_shared<QMetaObject::Connection>();
+    *connection = connect(viewer, &QWebEngineView::loadFinished, this,
+        [this, anchor, connection](bool ok) {
+            // A new window's welcome page may still report its own load first.
+            if (!ok || viewer->url() != currentBaseUrl) {
+                return;
+            }
+            QObject::disconnect(*connection);
+            // Scroll again once web fonts settle, as in setHtmlPreservingScroll.
+            const QString script = QStringLiteral(
+                "(function(){var id=%1;"
+                "var el=document.getElementById(id)||document.getElementsByName(id)[0];"
+                "if(!el){return;}el.scrollIntoView();"
+                "if(document.fonts&&document.fonts.ready){"
+                "document.fonts.ready.then(function(){el.scrollIntoView();});}})();")
+                .arg(jsStringLiteral(anchor));
+            viewer->page()->runJavaScript(script);
+        });
+}
+
+void MainWindow::showOpenError(const QString &filePath)
+{
+    QMessageBox::critical(
+        this,
+        tr("Unable to Open File"),
+        tr("Could not open:\n%1").arg(QDir::toNativeSeparators(filePath)));
+}
+
 void MainWindow::newWindow()
 {
     createSiblingWindow();
@@ -853,7 +905,8 @@ rendered by madqt.
   as you type
 - **Themes** live in the menu (`F10`) — pick Light, Dark, or Sepia, or craft
   your own
-- **Links** open in your browser; anchors scroll in place
+- **Links** open in your browser, or in a new window for markdown files; anchors
+  scroll in place
 - **Zoom** with `Ctrl++` / `Ctrl+-`, reset with `Ctrl+0`
 - Documents reload on disk changes, so edits show up live
 )");

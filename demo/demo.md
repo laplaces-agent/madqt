@@ -14,7 +14,7 @@ three dots into an ellipsis... and double dashes into an en dash -- like that.
 - An external link: [kde.org](https://kde.org) — opens in your browser, never in-app
 - An anchor link: [jump to the table](#tables) — scrolls within this document
   (headings need an explicit `{#id}`; ids aren't auto-generated from titles)
-- A relative link: [the project README](../README.md) — opens with your default app
+- A relative link: [the project README](../README.md) — opens in a new madqt window
 - Right-click any link to copy its address
 
 ## Images
